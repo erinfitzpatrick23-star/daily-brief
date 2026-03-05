@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A78F0"/>
+      <stop offset="60%" stop-color="#6B93F5"/>
+      <stop offset="100%" stop-color="#8BAAF8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="114" fill="url(#bg)"/>
+
+  <!-- Subtle inner glow at top-left -->
+  <radialGradient id="glow" cx="25%" cy="20%" r="55%">
+    <stop offset="0%" stop-color="white" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="white" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="512" height="512" rx="114" fill="url(#glow)"/>
+
+  <!-- Dashboard card layout (white) -->
+
+  <!-- Top: wide header card -->
+  <rect x="88" y="90" width="336" height="82" rx="18" fill="white" opacity="0.95"/>
+
+  <!-- Bottom-left: tall card -->
+  <rect x="88" y="194" width="156" height="228" rx="18" fill="white" opacity="0.95"/>
+
+  <!-- Bottom-right top: small card -->
+  <rect x="268" y="194" width="156" height="108" rx="18" fill="white" opacity="0.95"/>
+
+  <!-- Bottom-right bottom: small card -->
+  <rect x="268" y="314" width="156" height="108" rx="18" fill="white" opacity="0.95"/>
+
+  <!-- Subtle detail lines inside top card (suggest text/content) -->
+  <rect x="110" y="120" width="100" height="10" rx="5" fill="#4A78F0" opacity="0.25"/>
+  <rect x="110" y="138" width="68" height="8" rx="4" fill="#4A78F0" opacity="0.15"/>
+
+  <!-- Subtle detail inside tall left card -->
+  <rect x="110" y="222" width="112" height="10" rx="5" fill="#4A78F0" opacity="0.25"/>
+  <rect x="110" y="240" width="80" height="8" rx="4" fill="#4A78F0" opacity="0.15"/>
+  <rect x="110" y="260" width="96" height="8" rx="4" fill="#4A78F0" opacity="0.12"/>
+
+  <!-- Subtle detail inside top-right card -->
+  <rect x="288" y="222" width="84" height="10" rx="5" fill="#4A78F0" opacity="0.25"/>
+  <rect x="288" y="240" width="60" height="8" rx="4" fill="#4A78F0" opacity="0.15"/>
+
+  <!-- Subtle detail inside bottom-right card -->
+  <rect x="288" y="342" width="84" height="10" rx="5" fill="#4A78F0" opacity="0.25"/>
+  <rect x="288" y="360" width="60" height="8" rx="4" fill="#4A78F0" opacity="0.15"/>
+</svg>

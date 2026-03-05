@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Erin's Dashboard</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Daily Brief">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Inter Thin for the greeting -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════
+       RESET & VARIABLES
+    ═══════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #E8EDF5;
+      --card:        #FFFFFF;
+      --blue:        #4A78F0;
+      --blue-2:      #6B93F5;
+      --blue-3:      #A8C0FA;
+      --blue-pale:   #EDF2FF;
+      --yellow:      #FFD166;
+      --yellow-2:    #FFC040;
+      --yellow-pale: #FFF8E6;
+      --green:       #34D399;
+      --red:         #F87171;
+      --text:        #1A1F36;
+      --text-2:      #5A6782;
+      --text-3:      #9CAFC9;
+      --border:      #EDF0F7;
+      --radius:      22px;
+      --radius-sm:   12px;
+      --shadow:      0 2px 20px rgba(74,120,240,0.08), 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    /* ═══════════════════════════════════════
+       BASE
+    ═══════════════════════════════════════ */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 32px 16px 80px;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ═══════════════════════════════════════
+       SHARED CARD STYLES
+    ═══════════════════════════════════════ */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    .add-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--blue-pale);
+      border: none;
+      border-radius: 99px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .add-btn:hover { opacity: 0.75; }
+
+    .empty-state {
+      text-align: center;
+      padding: 14px 0 6px;
+      font-size: 13px;
+      color: var(--text-3);
+      font-style: italic;
+    }
+
+    /* Delete button (×) */
+    .del-btn {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: none;
+      color: var(--text-3);
+      font-size: 18px;
+      line-height: 26px;
+      text-align: center;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+      margin-left: auto;
+    }
+    .del-btn:hover { color: var(--red); background: #FEF2F2; }
+
+    /* Add form (revealed on + Add click) */
+    .add-form { margin-top: 14px; }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .form-input {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--blue-pale);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      flex: 1;
+      min-width: 0;
+      outline: none;
+    }
+    .form-input::placeholder { color: var(--text-3); }
+    .form-input-sm { flex: 0 0 108px; }
+
+    .form-save {
+      font-family: inherit;
+      font-size: 16px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .form-save:hover { opacity: 0.85; }
+
+    /* ═══════════════════════════════════════
+       HEADER CARD
+    ═══════════════════════════════════════ */
+    .header-card {
+      background: linear-gradient(150deg, #FFFFFF 0%, #EEF4FF 100%);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative soft glow in top-right corner */
+    .header-card::before {
+      content: '';
+      position: absolute;
+      top: -50px; right: -50px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(74,120,240,0.07) 0%, transparent 65%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hc-date {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 20px;
+    }
+
+    /* Greeting: "Good afternoon, Erin." — large, thin, gradient */
+    .hc-greeting {
+      font-size: 30px;
+      font-weight: 300;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+      background: linear-gradient(120deg, #2A56D8 0%, #6B93F5 55%, #9BAEF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .hc-time {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-3);
+      margin-bottom: 28px;
+    }
+
+    /* Day progress bar */
+    .prog-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .sun-row { display: flex; gap: 12px; align-items: center; }
+
+    .sun-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .sun-icon { font-size: 13px; line-height: 1; }
+
+    .pct-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-pale);
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+
+    .prog-track {
+      height: 5px;
+      background: rgba(74,120,240,0.10);
+      border-radius: 99px;
+      overflow: visible;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+      /* Gradient: warm sunrise yellow → cool evening blue */
+      background: linear-gradient(90deg, var(--yellow) 0%, var(--blue-2) 100%);
+      position: relative;
+      transition: width 0.8s ease;
+    }
+
+    .prog-dot {
+      position: absolute;
+      right: -6px; top: 50%;
+      transform: translateY(-50%);
+      width: 13px; height: 13px;
+      background: var(--blue);
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      animation: dot-pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { box-shadow: 0 0 0 2.5px rgba(74,120,240,0.25); }
+      50%       { box-shadow: 0 0 0 4.5px rgba(74,120,240,0.10); }
+    }
+
+    .prog-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-3);
+      letter-spacing: 0.03em;
+    }
+
+    /* ═══════════════════════════════════════
+       WEATHER CARD  — dynamic backgrounds
+    ═══════════════════════════════════════ */
+    .weather-card {
+      background: linear-gradient(145deg, #EDF6FF 0%, #F8FBFF 100%);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.8s ease;
+    }
+
+    /* Decoration layer — drawn behind content */
+    .weather-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    /* All direct children sit above the ::before layer */
+    .weather-card > * { position: relative; }
+
+    /* ☀️ Clear sky */
+    .weather-card.wx-clear {
+      background: linear-gradient(145deg, #9AD4F0 0%, #C5EAFF 40%, #FFF8D5 100%);
+    }
+    .weather-card.wx-clear::before {
+      background:
+        radial-gradient(circle at 88% 14%, rgba(255,228,50,0.55) 0%, rgba(255,218,30,0.20) 28%, transparent 52%),
+        radial-gradient(circle at 88% 14%, rgba(255,245,180,0.30) 0%, transparent 42%);
+    }
+
+    /* ⛅ Partly cloudy */
+    .weather-card.wx-partly {
+      background: linear-gradient(145deg, #B2DCEF 0%, #D2EDFB 45%, #EEF8FF 100%);
+    }
+    .weather-card.wx-partly::before {
+      background:
+        radial-gradient(circle at 86% 12%, rgba(255,228,50,0.30) 0%, transparent 38%),
+        radial-gradient(ellipse 92px 55px at 82% 32%, rgba(255,255,255,0.94) 0%, transparent 70%),
+        radial-gradient(ellipse 62px 38px at 67% 22%, rgba(255,255,255,0.84) 0%, transparent 70%),
+        radial-gradient(ellipse 46px 30px at 94% 20%, rgba(255,255,255,0.75) 0%, transparent 70%);
+    }
+
+    /* ☁️ Overcast */
+    .weather-card.wx-cloudy {
+      background: linear-gradient(145deg, #C2D5E5 0%, #D8E8F2 45%, #E8F2F8 100%);
+    }
+    .weather-card.wx-cloudy::before {
+      background:
+        radial-gradient(ellipse 115px 65px at 78% 28%, rgba(255,255,255,0.92) 0%, transparent 70%),
+        radial-gradient(ellipse 75px 50px at 60% 18%, rgba(255,255,255,0.82) 0%, transparent 70%),
+        radial-gradient(ellipse 58px 38px at 95% 45%, rgba(255,255,255,0.70) 0%, transparent 70%),
+        radial-gradient(ellipse 50px 34px at 48% 35%, rgba(255,255,255,0.65) 0%, transparent 70%);
+    }
+
+    /* 🌫️ Foggy */
+    .weather-card.wx-foggy {
+      background: linear-gradient(145deg, #D2D8D8 0%, #E2E8E8 45%, #EEF2F2 100%);
+    }
+    .weather-card.wx-foggy::before {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.58) 0%, transparent 55%),
+        linear-gradient(0deg,   rgba(255,255,255,0.45) 0%, transparent 50%),
+        linear-gradient(90deg,  rgba(255,255,255,0.22) 0%, transparent 60%);
+    }
+
+    /* 🌦️ Drizzle */
+    .weather-card.wx-drizzle {
+      background: linear-gradient(145deg, #B2C8D8 0%, #C5D8E8 45%, #D8E8F2 100%);
+    }
+    .weather-card.wx-drizzle::before {
+      background:
+        radial-gradient(ellipse 70px 44px at 76% 22%, rgba(255,255,255,0.72) 0%, transparent 70%),
+        radial-gradient(ellipse 48px 30px at 60% 35%, rgba(255,255,255,0.55) 0%, transparent 70%),
+        repeating-linear-gradient(-72deg,
+          transparent 0px, transparent 12px,
+          rgba(148,192,225,0.16) 12px, rgba(148,192,225,0.16) 13px);
+    }
+
+    /* 🌧️ Rain / Showers */
+    .weather-card.wx-rain {
+      background: linear-gradient(145deg, #ACCAD8 0%, #C0D5E5 45%, #D2E4F0 100%);
+    }
+    .weather-card.wx-rain::before {
+      background:
+        radial-gradient(ellipse 65px 40px at 75% 20%, rgba(255,255,255,0.62) 0%, transparent 70%),
+        repeating-linear-gradient(-72deg,
+          transparent 0px, transparent 7px,
+          rgba(105,158,200,0.20) 7px, rgba(105,158,200,0.20) 8.5px);
+    }
+
+    /* ❄️ Snow */
+    .weather-card.wx-snow {
+      background: linear-gradient(145deg, #C2DCF0 0%, #D8E8F8 45%, #EBF3FF 100%);
+    }
+    .weather-card.wx-snow::before {
+      background:
+        radial-gradient(circle 2.5px at 12% 22%, rgba(255,255,255,0.96) 0%, transparent 100%),
+        radial-gradient(circle 2px   at 28% 70%, rgba(255,255,255,0.92) 0%, transparent 100%),
+        radial-gradient(circle 3px   at 46% 30%, rgba(255,255,255,0.96) 0%, transparent 100%),
+        radial-gradient(circle 2px   at 62% 74%, rgba(255,255,255,0.88) 0%, transparent 100%),
+        radial-gradient(circle 2.5px at 78% 16%, rgba(255,255,255,0.93) 0%, transparent 100%),
+        radial-gradient(circle 2px   at 89% 56%, rgba(255,255,255,0.84) 0%, transparent 100%),
+        radial-gradient(circle 2px   at 20% 80%, rgba(255,255,255,0.86) 0%, transparent 100%),
+        radial-gradient(circle 1.5px at 55% 55%, rgba(255,255,255,0.90) 0%, transparent 100%),
+        radial-gradient(circle 2px   at 70% 42%, rgba(255,255,255,0.88) 0%, transparent 100%);
+    }
+
+    /* ⛈️ Thunderstorm */
+    .weather-card.wx-storm {
+      background: linear-gradient(145deg, #9EB8CC 0%, #B5C8D8 45%, #C8D8E5 100%);
+    }
+    .weather-card.wx-storm::before {
+      background:
+        radial-gradient(ellipse 100px 60px at 78% 22%, rgba(215,228,240,0.75) 0%, transparent 70%),
+        radial-gradient(ellipse 65px 42px at 55% 38%, rgba(215,228,240,0.55) 0%, transparent 70%),
+        repeating-linear-gradient(-72deg,
+          transparent 0px, transparent 6px,
+          rgba(85,135,178,0.22) 6px, rgba(85,135,178,0.22) 7px);
+    }
+
+    .weather-inner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .wx-icon { font-size: 44px; line-height: 1; flex-shrink: 0; }
+
+    .wx-temp {
+      font-size: 44px;
+      font-weight: 700;       /* overridden by JS per temperature */
+      color: var(--text);     /* overridden by JS per temperature */
+      letter-spacing: -1.5px;
+      line-height: 1;
+      transition: color 0.6s ease;
+    }
+
+    .wx-details { flex: 1; }
+
+    .wx-desc {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: 3px;
+    }
+
+    .wx-hl {
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    .wx-loc {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .wx-loc:hover { color: var(--blue); }
+
+    .wx-city-form {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* "What to wear" summary line */
+    .wx-summary {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-2);
+      line-height: 1.5;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ═══════════════════════════════════════
+       FUN FACT CARD
+    ═══════════════════════════════════════ */
+    .fact-card {
+      background: linear-gradient(140deg, #F0F4FF 0%, #F8FAFF 100%);
+    }
+    .fact-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--blue);
+      background: rgba(74,120,240,0.10);
+      padding: 3px 9px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .fact-text {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .fact-footer {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-2);
+      font-style: italic;
+    }
+
+    /* ═══════════════════════════════════════
+       LAUNCH COUNTDOWN CARD
+    ═══════════════════════════════════════ */
+    .launch-card {
+      background: linear-gradient(140deg, #FFF8E1 0%, #FFFEF7 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative warm glow in bottom-right */
+    .launch-card::before {
+      content: '';
+      position: absolute;
+      bottom: -30px; right: -30px;
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, rgba(255,192,64,0.18) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .launch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .launch-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--yellow-2);
+    }
+
+    .launch-edit-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-3);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .launch-edit-btn:hover { color: var(--text-2); }
+
+    /* Days-only countdown — same gradient/weight as the greeting */
+    .launch-countdown {
+      margin-bottom: 6px;
+    }
+
+    .launch-num {
+      font-size: 56px;
+      font-weight: 300;
+      letter-spacing: -2px;
+      line-height: 1;
+      background: linear-gradient(120deg, #2A56D8 0%, #6B93F5 55%, #9BAEF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .launch-unit-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .launch-target {
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .launch-no-date {
+      font-size: 14px;
+      color: var(--text-3);
+      font-style: italic;
+      text-align: center;
+      padding: 10px 0 6px;
+    }
+
+    .launch-launched {
+      font-size: 26px;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .launch-date-form { margin-top: 12px; }
+
+    .launch-date-input {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: rgba(255,255,255,0.75);
+      border: 1.5px solid rgba(255,192,64,0.45);
+      border-radius: 10px;
+      padding: 9px 12px;
+      width: 100%;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .launch-date-input::-webkit-calendar-picker-indicator {
+      opacity: 0.45;
+      cursor: pointer;
+      filter: invert(58%) sepia(57%) saturate(400%) hue-rotate(10deg);
+    }
+
+    /* ═══════════════════════════════════════
+       AGENDA CARD
+    ═══════════════════════════════════════ */
+    .agenda-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .agenda-item:last-child { border-bottom: none; }
+
+    .agenda-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      min-width: 56px;
+      flex-shrink: 0;
+    }
+
+    .agenda-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1;
+    }
+
+    /* Date group label inside activities list */
+    .activity-date-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      padding: 14px 0 6px;
+    }
+    .activity-date-label:first-child { padding-top: 2px; }
+
+    /* ── Date quick-select pills ── */
+    .date-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .date-pill {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      background: var(--blue-pale);
+      border: none;
+      border-radius: 99px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .date-pill.active { background: var(--blue); color: white; }
+
+    /* ── Custom time picker ── */
+    .tp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tp-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--blue-pale);
+      border-radius: 10px;
+      padding: 0 10px;
+    }
+    .tp-sel {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 9px 2px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .tp-colon {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .tp-ampm {
+      display: flex;
+      background: var(--blue-pale);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 2px;
+    }
+    .tp-ampm-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-3);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.03em;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tp-ampm-btn.active {
+      background: white;
+      color: var(--blue);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* ── Date input (custom date picker field) ── */
+    .date-input {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--blue-pale);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      width: 100%;
+      outline: none;
+      display: block;
+      margin-bottom: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* Tint the native calendar/clock icons to match app blue */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      opacity: 0.45;
+      cursor: pointer;
+      filter: invert(39%) sepia(57%) saturate(400%) hue-rotate(190deg);
+    }
+
+    /* ── Inline form calendar (Activities "Pick date") ── */
+    .form-cal-wrap {
+      background: var(--blue-pale);
+      border-radius: 14px;
+      padding: 10px 12px 12px;
+      margin-bottom: 10px;
+    }
+    .form-cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .form-cal-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: var(--blue);
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .form-cal-btn:hover { background: rgba(74,120,240,0.12); }
+    .form-cal-month {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .form-cal-dow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 4px;
+    }
+    .form-cal-dow span {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+      padding: 2px 0;
+    }
+    .form-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .form-cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text);
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .form-cal-day:hover { background: rgba(74,120,240,0.12); }
+    .form-cal-day.fcd-today { background: var(--blue); color: #fff; font-weight: 700; }
+    .form-cal-day.fcd-selected { background: var(--blue); color: #fff; font-weight: 700; }
+    .form-cal-day.fcd-has-data::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(74,120,240,0.5);
+    }
+    .form-cal-day.fcd-today.fcd-has-data::after,
+    .form-cal-day.fcd-selected.fcd-has-data::after { background: rgba(255,255,255,0.6); }
+    .form-cal-day.fcd-empty { cursor: default; }
+
+    /* ═══════════════════════════════════════
+       TASKS CARD
+    ═══════════════════════════════════════ */
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .task-item:last-child { border-bottom: none; }
+
+    .task-check {
+      flex-shrink: 0;
+      width: 22px; height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--blue-3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      background: transparent;
+      user-select: none;
+    }
+    .task-check.done {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    .task-check.done::after {
+      content: '✓';
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .task-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1;
+      transition: all 0.2s;
+    }
+    .task-text.done {
+      color: var(--text-3);
+      text-decoration: line-through;
+    }
+
+    /* ═══════════════════════════════════════
+       TASKS CARD — yellow theme overrides
+    ═══════════════════════════════════════ */
+    .tasks-card {
+      background: linear-gradient(145deg, #FFF8E0 0%, #FFFDF5 100%);
+    }
+
+    .tasks-card .section-label { color: #B07D10; }
+
+    .tasks-card .add-btn {
+      color: #7A5200;
+      background: rgba(255,200,64,0.22);
+    }
+    .tasks-card .add-btn:hover { opacity: 0.75; }
+
+    .tasks-card .task-item { border-bottom-color: rgba(255,193,64,0.22); }
+
+    .tasks-card .task-check { border-color: rgba(255,180,40,0.55); }
+    .tasks-card .task-check.done {
+      background: var(--yellow-2);
+      border-color: var(--yellow-2);
+    }
+    .tasks-card .task-check.done::after { color: #3A2800; }
+
+    .tasks-card .form-input { background: rgba(255,210,80,0.18); }
+
+    .tasks-card .form-save {
+      background: var(--yellow-2);
+      color: #3A2800;
+    }
+
+    /* ═══════════════════════════════════════
+       HABITS CARD
+    ═══════════════════════════════════════ */
+    .habit-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .habit-item:last-child { border-bottom: none; }
+
+    .habit-check {
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      border-radius: 9px;
+      border: 2px solid var(--blue-3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      background: transparent;
+      user-select: none;
+    }
+    .habit-check.done {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .habit-check.done::after {
+      content: '✓';
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .habit-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .habit-streak {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .habit-streak.hot { color: #F97316; }
+
+    /* ═══════════════════════════════════════
+       BIRTHDAYS CARD
+    ═══════════════════════════════════════ */
+    .bday-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .bday-item:last-child { border-bottom: none; }
+
+    .bday-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--blue-pale);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .bday-info { flex: 1; min-width: 0; }
+
+    .bday-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .bday-date {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+
+    .bday-days {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .bday-days.today { color: var(--yellow-2); }
+
+    /* ═══════════════════════════════════════
+       CALENDAR BUTTON (top-right of header)
+    ═══════════════════════════════════════ */
+    .cal-btn {
+      position: absolute;
+      top: 20px; right: 20px;
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(74,120,240,0.10);
+      color: var(--blue);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      padding: 0;
+      z-index: 1;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-btn:hover { background: rgba(74,120,240,0.18); }
+    .cal-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════
+       CALENDAR OVERLAY
+    ═══════════════════════════════════════ */
+    .cal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cal-overlay-bar {
+      flex-shrink: 0;
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 52px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cal-bar-btn {
+      font-family: inherit;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(74,120,240,0.10);
+      color: var(--blue);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-bar-btn:hover { background: rgba(74,120,240,0.18); }
+    .cal-bar-btn:disabled { opacity: 0.3; cursor: default; }
+    .cal-bar-btn.cal-close {
+      color: var(--text-2);
+      background: rgba(90,103,130,0.10);
+      font-size: 16px;
+    }
+    .cal-bar-btn.cal-close:hover { background: rgba(90,103,130,0.18); }
+
+    .cal-overlay-label {
+      flex: 1;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    .cal-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── Date picker grid ── */
+    .cal-grid-wrap {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    .cal-dow-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.12s;
+      border: none;
+      background: none;
+      font-family: inherit;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-day:hover:not(.cal-day-future):not(.cal-day-empty) { background: var(--blue-pale); }
+    .cal-day-today { background: var(--blue) !important; color: #fff !important; font-weight: 700; }
+    .cal-day-future { color: var(--border); cursor: default; }
+    .cal-day-has-data::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--blue-2);
+    }
+    .cal-day-today.cal-day-has-data::after { background: rgba(255,255,255,0.65); }
+
+    /* ── Day detail view ── */
+    .cal-content {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 0 16px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cal-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text);
+    }
+    .cal-row:last-child { border-bottom: none; }
+
+    .cal-time {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blue);
+      min-width: 52px;
+      flex-shrink: 0;
+    }
+    .cal-check {
+      font-size: 14px;
+      color: var(--text-3);
+      flex-shrink: 0;
+      width: 18px;
+      text-align: center;
+    }
+    .cal-check-done { color: var(--green); font-weight: 700; }
+    .cal-done-text { color: var(--text-3); }
+    .cal-undone-text { color: var(--text-3); font-style: italic; }
+
+    .cal-empty {
+      font-size: 12px;
+      color: var(--text-3);
+      font-style: italic;
+      padding: 6px 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- ══════════════ HEADER ══════════════ -->
+    <div class="header-card">
+      <button class="cal-btn" id="calBtn" title="Review past days">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="3" width="14" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M1 7h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M5 1v4M11 1v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="hc-date"    id="hDate"></div>
+      <div class="hc-greeting" id="hGreeting"></div>
+      <div class="hc-time" id="hTime"></div>
+
+      <!-- Day progress bar -->
+      <div class="prog-meta">
+        <div class="sun-row">
+          <span class="sun-item">
+            <span class="sun-icon">☀️</span>
+            <span id="elRise">—</span>
+          </span>
+          <span class="sun-item">
+            <span class="sun-icon">🌙</span>
+            <span id="elSet">—</span>
+          </span>
+        </div>
+        <div class="pct-pill" id="elPct">—</div>
+      </div>
+
+      <div class="prog-track">
+        <div class="prog-fill" id="progFill" style="width: 0%">
+          <div class="prog-dot"></div>
+        </div>
+      </div>
+
+      <div class="prog-labels">
+        <span id="progLabelLeft">—</span>
+        <span id="progLabelRight">—</span>
+      </div>
+    </div>
+
+    <!-- ══════════════ WEATHER ══════════════ -->
+    <div class="card weather-card">
+      <div class="weather-inner">
+        <div class="wx-icon" id="wxIcon">⛅</div>
+        <div class="wx-temp" id="wxTemp">—°</div>
+        <div class="wx-details">
+          <div class="wx-desc" id="wxDesc">Loading weather…</div>
+          <div class="wx-hl"   id="wxHL">H: —°  ·  L: —°</div>
+          <div class="wx-loc" id="wxLoc" title="Tap to change location">📍 <span id="wxCity">Brooklyn, NY</span></div>
+        </div>
+      </div>
+      <div class="wx-city-form hidden" id="wxCityForm">
+        <input type="text" id="wxCityInput" class="form-input" placeholder="ZIP or city name…" />
+        <button class="form-save" id="wxCitySave">↵</button>
+      </div>
+      <div class="wx-summary" id="wxSummary"></div>
+    </div>
+
+    <!-- ══════════════ TASKS ══════════════ -->
+    <div class="card tasks-card">
+      <div class="card-header">
+        <div class="section-label">To Do List</div>
+        <button class="add-btn" id="taskAddBtn">+ Add</button>
+      </div>
+      <div id="taskList"></div>
+      <div class="add-form hidden" id="taskForm">
+        <div class="form-row">
+          <input type="text" id="taskInput" class="form-input" placeholder="What needs doing?" />
+          <button class="form-save" id="taskSave">↵</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ ACTIVITIES ══════════════ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="section-label">Activities</div>
+        <button class="add-btn" id="agendaAddBtn">+ Add</button>
+      </div>
+      <div id="agendaList"></div>
+      <div class="add-form hidden" id="agendaForm">
+        <!-- Form type toggle -->
+        <div class="date-pills" id="formTypePills">
+          <button class="date-pill active" data-form-type="activity">Activity</button>
+          <button class="date-pill" data-form-type="birthday">🎂 Birthday</button>
+        </div>
+
+        <!-- Activity fields -->
+        <div id="formActivityFields">
+          <div class="date-pills" id="agendaDatePills">
+            <button class="date-pill active" data-days="0">Today</button>
+            <button class="date-pill" data-days="1">Tomorrow</button>
+            <button class="date-pill" data-days="custom">Pick date</button>
+          </div>
+          <div id="agendaDatePicker" class="form-cal-wrap hidden">
+            <div class="form-cal-nav">
+              <button class="form-cal-btn" id="formCalPrev">‹</button>
+              <span class="form-cal-month" id="formCalMonth"></span>
+              <button class="form-cal-btn" id="formCalNext">›</button>
+            </div>
+            <div class="form-cal-dow">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div class="form-cal-grid" id="formCalGrid"></div>
+          </div>
+          <div class="tp-row">
+            <div class="tp-group">
+              <select id="agendaHour" class="tp-sel"></select>
+              <span class="tp-colon">:</span>
+              <select id="agendaMin" class="tp-sel"></select>
+            </div>
+            <div class="tp-ampm" id="agendaAMPM">
+              <button class="tp-ampm-btn active" data-v="AM">AM</button>
+              <button class="tp-ampm-btn" data-v="PM">PM</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <input type="text" id="agendaTitle" class="form-input" placeholder="What's the activity?" />
+            <button class="form-save" id="agendaSave">↵</button>
+          </div>
+        </div>
+
+        <!-- Birthday fields -->
+        <div id="formBirthdayFields" class="hidden">
+          <div class="form-row" style="margin-bottom:10px;">
+            <input type="text" id="bdayNameInp" class="form-input" placeholder="Name" />
+          </div>
+          <div class="form-row">
+            <input type="date" id="bdayDateInp" class="form-input" />
+            <button class="form-save" id="bdaySaveInp">↵</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ HABITS ══════════════ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="section-label">Habits</div>
+        <button class="add-btn" id="habitAddBtn">+ Add</button>
+      </div>
+      <div id="habitList"></div>
+      <div class="add-form hidden" id="habitForm">
+        <div class="form-row">
+          <input type="text" id="habitInput" class="form-input" placeholder="New habit…" />
+          <button class="form-save" id="habitSave">↵</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ BIRTHDAYS ══════════════ -->
+    <div class="card hidden" id="birthdayCard">
+      <div class="card-header">
+        <div class="section-label">🎂 Birthdays</div>
+        <button class="add-btn" id="bdayAddBtn">+ Add</button>
+      </div>
+      <div id="bdayList"></div>
+      <div class="add-form hidden" id="bdayForm">
+        <div class="form-row">
+          <input type="text" id="bdayName" class="form-input" placeholder="Name" />
+          <input type="date" id="bdayDate" class="form-input form-input-sm" />
+          <button class="form-save" id="bdaySave">↵</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ LAUNCH COUNTDOWN ══════════════ -->
+    <div class="card launch-card">
+      <div class="launch-header">
+        <div class="launch-label">🚀 Sonata Launch</div>
+        <button class="launch-edit-btn" id="launchEditBtn">Edit date</button>
+      </div>
+
+      <!-- No date set -->
+      <div class="launch-no-date" id="launchNone">Tap "Edit date" to set your launch →</div>
+
+      <!-- Days countdown (hidden until date is set) -->
+      <div class="launch-countdown hidden" id="launchCountdown">
+        <div class="launch-num" id="launchD">0</div>
+        <div class="launch-unit-lbl">days to go</div>
+      </div>
+
+      <!-- Launched! message (hidden until past date) -->
+      <div class="launch-launched hidden" id="launchMsg">🎉 Sonata is live!</div>
+
+      <div class="launch-target hidden" id="launchTarget"></div>
+
+      <!-- Date picker form (toggle) -->
+      <div class="launch-date-form hidden" id="launchForm">
+        <input type="date" id="launchDateInput" class="launch-date-input" />
+      </div>
+    </div>
+
+    <!-- ══════════════ FUN FACT ══════════════ -->
+    <div class="card fact-card" id="funFactCard">
+      <div class="card-header">
+        <div class="section-label">Did you know?</div>
+        <div class="fact-badge" id="factBadge"></div>
+      </div>
+      <div class="fact-text" id="factText"></div>
+      <div class="fact-footer" id="factFooter"></div>
+    </div>
+
+  </div><!-- end .wrap -->
+
+  <!-- ══════════════ CALENDAR OVERLAY ══════════════ -->
+  <div class="cal-overlay hidden" id="calOverlay">
+
+    <!-- VIEW 1: Month picker grid -->
+    <div id="calPickerView">
+      <div class="cal-overlay-bar">
+        <button class="cal-bar-btn" id="calMonthPrev">‹</button>
+        <div class="cal-overlay-label" id="calMonthLabel"></div>
+        <button class="cal-bar-btn" id="calMonthNext">›</button>
+        <button class="cal-bar-btn cal-close" id="calClose">✕</button>
+      </div>
+      <div class="cal-scroll">
+        <div class="cal-grid-wrap">
+          <div class="cal-dow-row">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: Full day detail -->
+    <div id="calDayView" class="hidden">
+      <div class="cal-overlay-bar">
+        <button class="cal-bar-btn" id="calDayBack">‹</button>
+        <div class="cal-overlay-label" id="calDayLabel"></div>
+        <button class="cal-bar-btn cal-close" id="calDayClose">✕</button>
+      </div>
+      <div class="cal-scroll">
+        <div class="cal-content" id="calContent"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════
+       STORAGE  — thin wrapper around localStorage
+    ═══════════════════════════════════════════════════════ */
+    const store = {
+      get(key, fallback = null) {
+        try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+        catch { return fallback; }
+      },
+      set(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    };
+
+    /* tiny unique id */
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+    /* today's date string YYYY-MM-DD in local time */
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+
+    /* HTML-escape helper (prevents XSS from stored data) */
+    const esc = s => String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    /* Seed default data on first launch */
+    function initDefaults() {
+      if (!store.get('habits')) {
+        store.set('habits', [
+          { id: uid(), name: 'Morning workout'  },
+          { id: uid(), name: 'Read 20 min'       },
+          { id: uid(), name: 'Journal'           },
+          { id: uid(), name: 'Vitamins'          },
+        ]);
+      }
+      if (!store.get('habitLog'))  store.set('habitLog',  {});
+      if (!store.get('agenda'))    store.set('agenda',    []);
+
+      // One-time seed: populate birthday list
+      if (!store.get('birthdays_seeded_v1')) {
+        const SEEDS = [
+          { name: 'Carolyn',     mmdd: '01-10' },
+          { name: 'Molly',       mmdd: '01-19' },
+          { name: 'Kate Seaman', mmdd: '01-25' },
+          { name: 'Jill',        mmdd: '02-03' },
+          { name: 'Emma',        mmdd: '02-26' },
+          { name: 'Sam',         mmdd: '03-02' },
+          { name: 'Kaitlin',     mmdd: '03-09' },
+          { name: 'Crosbie',     mmdd: '03-10' },
+          { name: 'Kelly',       mmdd: '04-13' },
+          { name: 'Erin',        mmdd: '04-23', self: true },
+          { name: 'Aidan',       mmdd: '05-02' },
+          { name: 'Daniel',      mmdd: '06-12' },
+          { name: 'Jack',        mmdd: '06-14' },
+          { name: 'Allie',       mmdd: '07-06' },
+          { name: 'Catherine',   mmdd: '08-02' },
+          { name: 'Forrest',     mmdd: '08-26' },
+          { name: 'Amanda',      mmdd: '08-30' },
+          { name: 'Jana',        mmdd: '09-16' },
+          { name: 'Josh',        mmdd: '10-05' },
+          { name: 'Lydia',       mmdd: '10-19' },
+          { name: 'Mady',        mmdd: '11-01' },
+          { name: 'Mom',         mmdd: '11-02' },
+          { name: 'Sarah',       mmdd: '11-07' },
+          { name: 'Dad',         mmdd: '11-22' },
+          { name: 'Meghan',      mmdd: '12-05' },
+          { name: 'Kathleen',    mmdd: '12-07' },
+          { name: 'Ellie',       mmdd: '12-13' },
+          { name: 'Georgia',     mmdd: '12-28' },
+          { name: 'Tori',        mmdd: '12-31' },
+        ];
+        const existing = store.get('birthdays', []);
+        SEEDS.forEach(s => {
+          if (!existing.some(e => e.name === s.name && e.mmdd === s.mmdd))
+            existing.push({ id: uid(), ...s });
+        });
+        store.set('birthdays', existing);
+        store.set('birthdays_seeded_v1', true);
+      }
+      if (!store.get('birthdays')) store.set('birthdays', []);
+      // 'launchDate' intentionally starts null until user sets it
+
+      // One-time migration: wipe any test tasks added during setup
+      if (!store.get('tasks_cleared_v1')) {
+        store.set('tasks', []);
+        store.set('tasks_cleared_v1', true);
+      }
+
+      // Daily rollover: remove tasks that were completed on a previous day
+      const today = todayKey();
+      const rolledOver = store.get('tasks', []).filter(t => !t.done || t.completedDate === today);
+      store.set('tasks', rolledOver);
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       CLOCK & HEADER
+    ═══════════════════════════════════════════════════════ */
+
+    /* USNO sunrise/sunset algorithm for NYC */
+    const LAT = 40.7128, LNG = -74.006;
+
+    function getSunTimes(date) {
+      const R = x => x * Math.PI / 180, D = x => x * 180 / Math.PI;
+      const N = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 864e5);
+      const lh = LNG / 15;
+
+      function calc(rising) {
+        const t  = N + ((rising ? 6 : 18) - lh) / 24;
+        const M  = 0.9856 * t - 3.289;
+        let   L  = M + 1.916*Math.sin(R(M)) + 0.02*Math.sin(R(2*M)) + 282.634;
+        L = ((L % 360) + 360) % 360;
+        let RA   = D(Math.atan(0.91764 * Math.tan(R(L))));
+        RA = ((RA % 360) + 360) % 360;
+        RA = (RA + Math.floor(L/90)*90 - Math.floor(RA/90)*90) / 15;
+        const sinD = 0.39782 * Math.sin(R(L)), cosD = Math.cos(Math.asin(sinD));
+        const cosH = (Math.cos(R(90.833)) - sinD*Math.sin(R(LAT))) / (cosD*Math.cos(R(LAT)));
+        if (Math.abs(cosH) > 1) return null;
+        const H = (rising ? 360 - D(Math.acos(cosH)) : D(Math.acos(cosH))) / 15;
+        return ((H + RA - 0.06571*t - 6.622 - lh) % 24 + 24) % 24 - date.getTimezoneOffset()/60;
+      }
+      return { rise: calc(true), set: calc(false) };
+    }
+
+    /* Format decimal hours → "6:29 AM" */
+    function fmt12(h) {
+      if (h == null) return '—';
+      const mins = Math.round(h * 60), hh = Math.floor(mins/60) % 24, mm = (mins%60).toString().padStart(2,'0');
+      return `${hh===0?12:hh>12?hh-12:hh}:${mm} ${hh<12?'AM':'PM'}`;
+    }
+
+    /* Format Date object → "9:42 AM" */
+    function fmtTime(d) {
+      const h = d.getHours(), m = d.getMinutes().toString().padStart(2,'0');
+      return `${h===0?12:h>12?h-12:h}:${m} ${h<12?'AM':'PM'}`;
+    }
+
+    /* Format Date object → "TUESDAY, MARCH 3" */
+    const fmtDate = d =>
+      d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
+
+    function getGreeting(h) {
+      if (h < 12) return 'Good morning,';
+      if (h < 17) return 'Good afternoon,';
+      return 'Good evening,';
+    }
+
+    /* Progress from sunrise (0%) to sunset (100%) */
+    function dayPct(now, riseH, setH) {
+      if (riseH == null || setH == null || setH <= riseH) return 0;
+      const h = now.getHours() + now.getMinutes() / 60;
+      return Math.max(0, Math.min(100, Math.round((h - riseH) / (setH - riseH) * 100)));
+    }
+
+    function tickClock() {
+      const now = new Date();
+      const { rise, set } = getSunTimes(now);
+      const pct = dayPct(now, rise, set);
+      document.getElementById('hDate').textContent        = fmtDate(now);
+      document.getElementById('hGreeting').textContent    = `${getGreeting(now.getHours())} Erin.`;
+      document.getElementById('hTime').textContent        = fmtTime(now);
+      document.getElementById('elRise').textContent       = fmt12(rise);
+      document.getElementById('elSet').textContent        = fmt12(set);
+      document.getElementById('elPct').textContent        = `${pct}%`;
+      document.getElementById('progFill').style.width     = `${Math.max(1, pct)}%`;
+      document.getElementById('progLabelLeft').textContent  = fmt12(rise);
+      document.getElementById('progLabelRight').textContent = fmt12(set);
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       WEATHER  (Open-Meteo — free, no API key, CORS-friendly)
+       Same data source as the mcp-weather-free MCP server.
+    ═══════════════════════════════════════════════════════ */
+
+    // WMO weather interpretation codes → human description
+    const WMO_DESC = {
+      0:'Clear sky', 1:'Mainly clear', 2:'Partly cloudy', 3:'Overcast',
+      45:'Foggy', 48:'Icy fog',
+      51:'Light drizzle', 53:'Drizzle', 55:'Heavy drizzle',
+      56:'Freezing drizzle', 57:'Heavy freezing drizzle',
+      61:'Light rain', 63:'Rain', 65:'Heavy rain',
+      66:'Freezing rain', 67:'Heavy freezing rain',
+      71:'Light snow', 73:'Snow', 75:'Heavy snow', 77:'Snow grains',
+      80:'Light showers', 81:'Showers', 82:'Heavy showers',
+      85:'Snow showers', 86:'Heavy snow showers',
+      95:'Thunderstorm', 96:'Thunderstorm w/ hail', 99:'Thunderstorm w/ hail'
+    };
+
+    function wmoEmoji(code) {
+      const c = +code;
+      if (c === 0)            return '☀️';
+      if (c <= 2)             return '⛅';
+      if (c === 3)            return '☁️';
+      if (c <= 48)            return '🌫️';
+      if (c <= 57)            return '🌦️';
+      if (c <= 67)            return '🌧️';
+      if (c <= 77)            return '❄️';
+      if (c <= 82)            return '🌧️';
+      if (c <= 86)            return '❄️';
+      return '⛈️';
+    }
+
+    /* "What to wear" using WMO codes */
+    function wxDressAdvice(tempF, feelsF, code, windMph) {
+      const f = +feelsF, c = +code, w = +windMph;
+      let outfit;
+      if      (f >= 82) outfit = 'Shorts and a tank top';
+      else if (f >= 70) outfit = 'Short sleeves, no jacket needed';
+      else if (f >= 58) outfit = 'A light jacket works perfectly';
+      else if (f >= 45) outfit = 'Coat, scarf, and maybe gloves';
+      else if (f >= 30) outfit = 'Heavy coat and layers';
+      else              outfit = 'Full winter gear — it\'s bitter';
+
+      let extra = '';
+      if      (c >= 95)            extra = ' — thunderstorms today, stay in if you can';
+      else if (c >= 61 && c <= 67) extra = ' — don\'t forget an umbrella';
+      else if (c >= 51 && c <= 57) extra = ' — light rain, maybe bring an umbrella';
+      else if (c >= 71 && c <= 86) extra = ' and waterproof boots for the snow';
+      else if (c >= 80 && c <= 82) extra = ' — showers likely';
+      else if (w >= 25)            extra = ' — it\'s gusty out there';
+
+      return `${outfit}${extra}. Feels like ${Math.round(f)}°.`;
+    }
+
+    /* Maps WMO weather code → background class */
+    function wxBgClass(code) {
+      const c = +code;
+      if (c === 0 || c === 1)                              return 'wx-clear';
+      if (c === 2)                                         return 'wx-partly';
+      if (c === 3)                                         return 'wx-cloudy';
+      if (c === 45 || c === 48)                            return 'wx-foggy';
+      if (c >= 51 && c <= 57)                              return 'wx-drizzle';
+      if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82))   return 'wx-rain';
+      if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86))   return 'wx-snow';
+      if (c >= 95)                                         return 'wx-storm';
+      return 'wx-cloudy';
+    }
+
+    /* Color + weight scale: visually encodes how hot or cold it feels */
+    function wxTempStyle(tempF) {
+      const t = +tempF;
+      if (t >= 90) return { color: '#DC2626', weight: '800' }; // scorching
+      if (t >= 80) return { color: '#EA580C', weight: '700' }; // hot
+      if (t >= 70) return { color: '#D97706', weight: '700' }; // warm
+      if (t >= 58) return { color: '#16A34A', weight: '600' }; // mild
+      if (t >= 45) return { color: '#0284C7', weight: '600' }; // cool
+      if (t >= 32) return { color: '#3B5BDB', weight: '700' }; // cold
+      return         { color: '#6741D9', weight: '800' };       // freezing
+    }
+
+    /* Render normalized weather data object into the card */
+    function applyWeather(data) {
+      const { temp, feels, code, windMph, high, low, label } = data;
+      const { color, weight } = wxTempStyle(temp);
+      const tempEl = document.getElementById('wxTemp');
+      tempEl.textContent      = `${Math.round(temp)}°`;
+      tempEl.style.color      = color;
+      tempEl.style.fontWeight = weight;
+      document.getElementById('wxIcon').textContent    = wmoEmoji(code);
+      document.getElementById('wxDesc').textContent    = WMO_DESC[code] ?? 'Unknown';
+      document.getElementById('wxHL').textContent      = `H: ${Math.round(high)}°  ·  L: ${Math.round(low)}°`;
+      document.getElementById('wxSummary').textContent = wxDressAdvice(temp, feels, code, windMph);
+      if (label) {
+        document.getElementById('wxCity').textContent = label;
+        store.set('wxLocationLabel', label);
+      }
+      // Swap background to match conditions
+      const card = document.querySelector('.weather-card');
+      const wxClasses = ['wx-clear','wx-partly','wx-cloudy','wx-foggy','wx-drizzle','wx-rain','wx-snow','wx-storm'];
+      card.classList.remove(...wxClasses);
+      card.classList.add(wxBgClass(code));
+    }
+
+    /* Geocode a city name → { lat, lng, label } via Open-Meteo */
+    async function geocodeCity(query) {
+      const r = await fetch(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`
+      );
+      const d = await r.json();
+      if (!d.results?.length) throw new Error('Location not found');
+      const { latitude, longitude, name, admin1, country_code } = d.results[0];
+      const label = (country_code === 'US' && admin1) ? `${name}, ${admin1}` : name;
+      return { lat: latitude, lng: longitude, label };
+    }
+
+    /* Fetch current conditions + daily hi/lo from Open-Meteo */
+    async function fetchOpenMeteo(lat, lng, label) {
+      const url = 'https://api.open-meteo.com/v1/forecast'
+        + `?latitude=${lat}&longitude=${lng}`
+        + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m'
+        + '&daily=temperature_2m_max,temperature_2m_min'
+        + '&temperature_unit=fahrenheit&wind_speed_unit=mph'
+        + '&timezone=auto&forecast_days=1';
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('weather fetch failed');
+      const d = await r.json();
+      return {
+        temp:    d.current.temperature_2m,
+        feels:   d.current.apparent_temperature,
+        code:    d.current.weather_code,
+        windMph: d.current.wind_speed_10m,
+        high:    d.daily.temperature_2m_max[0],
+        low:     d.daily.temperature_2m_min[0],
+        label
+      };
+    }
+
+    async function loadWeather(forceQuery) {
+      const DEFAULT   = { lat: 40.6928, lng: -73.9901, label: 'Brooklyn, NY' };
+      const saved     = store.get('wxLocationData') ?? DEFAULT;
+      const CACHE_KEY = `wxOM_${saved.lat}_${saved.lng}`;
+      const cache     = store.get(CACHE_KEY);
+
+      // Paint cached data instantly — zero wait on repeat visits
+      if (cache) applyWeather({ ...cache, label: saved.label });
+
+      const stale = !cache || Date.now() - cache.ts > 15 * 60 * 1000;
+      if (!forceQuery && !stale) return;
+
+      try {
+        let loc = saved;
+        if (forceQuery) {
+          loc = await geocodeCity(forceQuery);
+          store.set('wxLocationData', loc);
+        }
+        const data = await fetchOpenMeteo(loc.lat, loc.lng, loc.label);
+        store.set(`wxOM_${loc.lat}_${loc.lng}`, { ...data, ts: Date.now() });
+        applyWeather(data);
+      } catch {
+        if (!cache) {
+          document.getElementById('wxDesc').textContent    = 'Weather unavailable';
+          document.getElementById('wxHL').textContent      = '';
+          document.getElementById('wxIcon').textContent    = '🌡️';
+          document.getElementById('wxSummary').textContent = '';
+        }
+      }
+    }
+
+    function initWeatherCity() {
+      const locEl = document.getElementById('wxLoc');
+      const form  = document.getElementById('wxCityForm');
+      const input = document.getElementById('wxCityInput');
+      const save  = document.getElementById('wxCitySave');
+
+      const savedLabel = store.get('wxLocationData')?.label
+                      ?? store.get('wxLocationLabel')
+                      ?? 'Brooklyn, NY';
+      document.getElementById('wxCity').textContent = savedLabel;
+
+      locEl.addEventListener('click', () => {
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) { input.value = ''; input.focus(); }
+      });
+
+      function changeCity() {
+        const val = input.value.trim();
+        if (!val) return;
+        document.getElementById('wxCity').textContent = val; // optimistic
+        form.classList.add('hidden');
+        loadWeather(val);
+      }
+
+      save.addEventListener('click', changeCity);
+      input.addEventListener('keydown', e => e.key === 'Enter' && changeCity());
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       LAUNCH COUNTDOWN
+    ═══════════════════════════════════════════════════════ */
+
+    function renderLaunch() {
+      const saved = store.get('launchDate');        // "YYYY-MM-DD" or null
+      const elNone      = document.getElementById('launchNone');
+      const elCountdown = document.getElementById('launchCountdown');
+      const elMsg       = document.getElementById('launchMsg');
+      const elTarget    = document.getElementById('launchTarget');
+
+      if (!saved) {
+        elNone.classList.remove('hidden');
+        elCountdown.classList.add('hidden');
+        elMsg.classList.add('hidden');
+        elTarget.classList.add('hidden');
+        return;
+      }
+
+      elNone.classList.add('hidden');
+      const launch = new Date(saved + 'T00:00:00');
+      const diff   = launch - Date.now();
+
+      elTarget.classList.remove('hidden');
+      elTarget.textContent = 'Target: ' +
+        launch.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+
+      if (diff <= 0) {
+        elCountdown.classList.add('hidden');
+        elMsg.classList.remove('hidden');
+        return;
+      }
+
+      elMsg.classList.add('hidden');
+      elCountdown.classList.remove('hidden');
+
+      document.getElementById('launchD').textContent = Math.ceil(diff / 864e5);
+    }
+
+    function initLaunch() {
+      renderLaunch();
+      setInterval(renderLaunch, 60000);
+
+      const editBtn  = document.getElementById('launchEditBtn');
+      const form     = document.getElementById('launchForm');
+      const input    = document.getElementById('launchDateInput');
+
+      const saved = store.get('launchDate');
+      if (saved) input.value = saved;
+
+      editBtn.addEventListener('click', () => form.classList.toggle('hidden'));
+
+      input.addEventListener('change', () => {
+        if (input.value) {
+          store.set('launchDate', input.value);
+          form.classList.add('hidden');
+          renderLaunch();
+        }
+      });
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       AGENDA  (today's schedule)
+    ═══════════════════════════════════════════════════════ */
+
+    /* Format "HH:MM" string → "9:00 AM" */
+    function fmtAgendaTime(t) {
+      if (!t) return '—';
+      const [h, m] = t.split(':').map(Number);
+      return `${h===0?12:h>12?h-12:h}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;
+    }
+
+    /* Human-readable label for a date key in the activities list */
+    function activityDateLabel(dateKey) {
+      const today = todayKey();
+      if (dateKey === today) return 'Today';
+      const td = new Date(); td.setDate(td.getDate() + 1);
+      const tomorrow = `${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
+      if (dateKey === tomorrow) return 'Tomorrow';
+      const d = new Date(dateKey + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function renderAgenda() {
+      const all   = store.get('agenda', []);
+      const today = todayKey();
+      // Show today's activities only
+      const items = all
+        .filter(a => (a.date || today) === today)
+        .sort((a, b) => (a.time||'').localeCompare(b.time||''));
+
+      const el = document.getElementById('agendaList');
+      if (!items.length) {
+        el.innerHTML = '<div class="empty-state">Nothing today.</div>';
+        return;
+      }
+
+      el.innerHTML = items.map(item => `
+        <div class="agenda-item">
+          <div class="agenda-time">${fmtAgendaTime(item.time)}</div>
+          <div class="agenda-title">${esc(item.title)}</div>
+          <button class="del-btn" onclick="deleteAgenda('${item.id}')">×</button>
+        </div>`).join('');
+    }
+
+    function deleteAgenda(id) {
+      store.set('agenda', store.get('agenda',[]).filter(a => a.id !== id));
+      renderAgenda();
+    }
+
+    function initAgenda() {
+      renderAgenda();
+      const addBtn   = document.getElementById('agendaAddBtn');
+      const form     = document.getElementById('agendaForm');
+      const saveBtn  = document.getElementById('agendaSave');
+      const titleIn  = document.getElementById('agendaTitle');
+      const hourSel  = document.getElementById('agendaHour');
+      const minSel   = document.getElementById('agendaMin');
+      const ampmEl   = document.getElementById('agendaAMPM');
+      const pillsEl  = document.getElementById('agendaDatePills');
+      const agendaPicker  = document.getElementById('agendaDatePicker');
+      const formCalGrid   = document.getElementById('formCalGrid');
+      const formCalMonth  = document.getElementById('formCalMonth');
+      const formCalPrev   = document.getElementById('formCalPrev');
+      const formCalNext   = document.getElementById('formCalNext');
+      let formCalYear, formCalMon, agendaSelectedDate = null;
+
+      function renderFormCal() {
+        const today = todayKey();
+        const now = new Date();
+        if (formCalYear === undefined) { formCalYear = now.getFullYear(); formCalMon = now.getMonth(); }
+        const yr = formCalYear, mo = formCalMon;
+        const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        formCalMonth.textContent = `${monthNames[mo]} ${yr}`;
+        const firstDay = new Date(yr, mo, 1).getDay();
+        const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+        const agenda = store.get('agenda', []);
+        const agendaDates = new Set(agenda.map(a => a.date));
+        let html = '';
+        for (let i = 0; i < firstDay; i++) html += '<div class="form-cal-day fcd-empty"></div>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          const isToday = key === today;
+          const isSel   = key === agendaSelectedDate;
+          const hasDot  = agendaDates.has(key);
+          const cls = [
+            'form-cal-day',
+            isToday && !isSel ? 'fcd-today' : '',
+            isSel ? 'fcd-selected' : '',
+            hasDot ? 'fcd-has-data' : ''
+          ].filter(Boolean).join(' ');
+          html += `<div class="${cls}" data-fcd="${key}">${d}</div>`;
+        }
+        formCalGrid.innerHTML = html;
+      }
+
+      formCalGrid.addEventListener('click', e => {
+        const day = e.target.closest('[data-fcd]');
+        if (!day) return;
+        agendaSelectedDate = day.dataset.fcd;
+        const [, , dd] = agendaSelectedDate.split('-');
+        const mo = formCalMon, yr = formCalYear;
+        const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const activePill = pillsEl.querySelector('.date-pill[data-days="custom"]');
+        if (activePill) activePill.textContent = `${monthNames[mo]} ${parseInt(dd)}`;
+        renderFormCal();
+        // Collapse picker after selection
+        agendaPicker.classList.add('hidden');
+      });
+
+      formCalPrev.addEventListener('click', () => {
+        formCalMon--; if (formCalMon < 0) { formCalMon = 11; formCalYear--; }
+        renderFormCal();
+      });
+      formCalNext.addEventListener('click', () => {
+        formCalMon++; if (formCalMon > 11) { formCalMon = 0; formCalYear++; }
+        renderFormCal();
+      });
+
+      // Populate hour (1–12) and minute (00, 15, 30, 45) selects
+      for (let h = 1; h <= 12; h++) {
+        const o = document.createElement('option'); o.value = h; o.textContent = h;
+        hourSel.appendChild(o);
+      }
+      for (let m = 0; m < 60; m += 15) {
+        const o = document.createElement('option');
+        o.value = String(m).padStart(2,'0'); o.textContent = String(m).padStart(2,'0');
+        minSel.appendChild(o);
+      }
+
+      // Default time to nearest 15-min slot
+      function resetTimePicker() {
+        const now = new Date();
+        const rounded = new Date(now.getFullYear(), now.getMonth(), now.getDate(),
+          now.getHours() + (Math.round(now.getMinutes()/15)*15 >= 60 ? 1 : 0),
+          Math.round(now.getMinutes()/15)*15 % 60);
+        hourSel.value = rounded.getHours() % 12 || 12;
+        minSel.value  = String(rounded.getMinutes()).padStart(2,'0');
+        const defAMPM = rounded.getHours() < 12 ? 'AM' : 'PM';
+        ampmEl.querySelectorAll('.tp-ampm-btn').forEach(b =>
+          b.classList.toggle('active', b.dataset.v === defAMPM));
+      }
+      resetTimePicker();
+
+      // AM/PM toggle
+      ampmEl.addEventListener('click', e => {
+        const btn = e.target.closest('.tp-ampm-btn');
+        if (!btn) return;
+        ampmEl.querySelectorAll('.tp-ampm-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+
+      // Date pills
+      pillsEl.addEventListener('click', e => {
+        const pill = e.target.closest('.date-pill');
+        if (!pill) return;
+        pillsEl.querySelectorAll('.date-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        if (pill.dataset.days === 'custom') {
+          const now = new Date();
+          formCalYear = now.getFullYear(); formCalMon = now.getMonth();
+          renderFormCal();
+          agendaPicker.classList.remove('hidden');
+        } else {
+          agendaPicker.classList.add('hidden');
+          agendaSelectedDate = null;
+        }
+      });
+
+      // Form type toggle: Activity ↔ Birthday
+      const typePills = document.getElementById('formTypePills');
+      const actFields = document.getElementById('formActivityFields');
+      const bdFields  = document.getElementById('formBirthdayFields');
+      const bdNameInp = document.getElementById('bdayNameInp');
+      const bdDateInp = document.getElementById('bdayDateInp');
+      const bdSaveBtn = document.getElementById('bdaySaveInp');
+
+      typePills.addEventListener('click', e => {
+        const pill = e.target.closest('.date-pill[data-form-type]');
+        if (!pill) return;
+        typePills.querySelectorAll('.date-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        const isActivity = pill.dataset.formType === 'activity';
+        actFields.classList.toggle('hidden', !isActivity);
+        bdFields.classList.toggle('hidden', isActivity);
+        if (isActivity) titleIn.focus(); else bdNameInp.focus();
+      });
+
+      addBtn.addEventListener('click', () => {
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) {
+          // Reset to Activity type
+          typePills.querySelectorAll('.date-pill').forEach((p,i) => p.classList.toggle('active', i===0));
+          actFields.classList.remove('hidden');
+          bdFields.classList.add('hidden');
+          pillsEl.querySelectorAll('.date-pill').forEach((p,i) => {
+            p.classList.toggle('active', i===0);
+            if (p.dataset.days === 'custom') p.textContent = 'Pick date';
+          });
+          agendaPicker.classList.add('hidden');
+          agendaSelectedDate = null;
+          resetTimePicker();
+          titleIn.focus();
+        }
+      });
+
+      function save() {
+        const title = titleIn.value.trim();
+        if (!title) return;
+        const activePill = pillsEl.querySelector('.date-pill.active');
+        let dateStr;
+        if (activePill?.dataset.days === 'custom') {
+          dateStr = agendaSelectedDate || todayKey();
+        } else {
+          const days = parseInt(activePill?.dataset.days ?? 0);
+          const d = new Date(); d.setDate(d.getDate() + days);
+          dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+        const h12 = parseInt(hourSel.value);
+        const ampm = ampmEl.querySelector('.tp-ampm-btn.active')?.dataset.v || 'AM';
+        let h24 = h12;
+        if (ampm === 'AM' && h12 === 12) h24 = 0;
+        if (ampm === 'PM' && h12 !== 12) h24 = h12 + 12;
+        const timeStr = `${String(h24).padStart(2,'0')}:${minSel.value}`;
+        const all = store.get('agenda', []);
+        all.push({ id: uid(), date: dateStr, time: timeStr, title });
+        store.set('agenda', all);
+        titleIn.value = '';
+        form.classList.add('hidden');
+        renderAgenda();
+      }
+      saveBtn.addEventListener('click', save);
+      titleIn.addEventListener('keydown', e => e.key === 'Enter' && save());
+
+      // Save birthday from activities form
+      function saveBirthday() {
+        const name = bdNameInp.value.trim();
+        const date = bdDateInp.value;
+        if (!name || !date) return;
+        const bdays = store.get('birthdays', []);
+        bdays.push({ id: uid(), name, mmdd: date.slice(5) });
+        store.set('birthdays', bdays);
+        bdNameInp.value = ''; bdDateInp.value = '';
+        form.classList.add('hidden');
+        renderBirthdays();
+      }
+      bdSaveBtn.addEventListener('click', saveBirthday);
+      bdNameInp.addEventListener('keydown', e => e.key === 'Enter' && bdDateInp.focus());
+      bdDateInp.addEventListener('change', () => bdNameInp.value.trim() && bdDateInp.value && saveBirthday());
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       TASKS
+    ═══════════════════════════════════════════════════════ */
+
+    function renderTasks() {
+      const tasks = store.get('tasks', []);
+      const el    = document.getElementById('taskList');
+      if (!tasks.length) {
+        el.innerHTML = '<div class="empty-state">No tasks yet — add one above.</div>';
+        return;
+      }
+      // Incomplete first, completed last
+      const sorted = [...tasks].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+      el.innerHTML = sorted.map(t => `
+        <div class="task-item" data-id="${t.id}">
+          <div class="task-check ${t.done?'done':''}"></div>
+          <div class="task-text ${t.done?'done':''}">${esc(t.text)}</div>
+          <button class="del-btn" data-del="${t.id}">×</button>
+        </div>`).join('');
+    }
+
+    function toggleTask(id) {
+      const tasks = store.get('tasks', []);
+      const t = tasks.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        t.completedDate = t.done ? todayKey() : null;
+      }
+      store.set('tasks', tasks);
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      store.set('tasks', store.get('tasks',[]).filter(t => t.id !== id));
+      renderTasks();
+    }
+
+    function initTasks() {
+      renderTasks();
+
+      // Single delegated listener — works for all current and future task rows
+      document.getElementById('taskList').addEventListener('click', e => {
+        const delBtn = e.target.closest('[data-del]');
+        if (delBtn) { deleteTask(delBtn.dataset.del); return; }
+        const row = e.target.closest('.task-item[data-id]');
+        if (row) toggleTask(row.dataset.id);
+      });
+
+      const addBtn = document.getElementById('taskAddBtn');
+      const form   = document.getElementById('taskForm');
+      const saveBtn= document.getElementById('taskSave');
+      const input  = document.getElementById('taskInput');
+
+      addBtn.addEventListener('click', () => {
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) input.focus();
+      });
+
+      function save() {
+        const text = input.value.trim();
+        if (!text) return;
+        const tasks = store.get('tasks', []);
+        tasks.push({ id: uid(), text, done: false });
+        store.set('tasks', tasks);
+        input.value = '';
+        form.classList.add('hidden');
+        renderTasks();
+      }
+      saveBtn.addEventListener('click', save);
+      input.addEventListener('keydown', e => e.key === 'Enter' && save());
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       HABITS  (daily check-ins + streak tracking)
+    ═══════════════════════════════════════════════════════ */
+
+    /* Returns number of consecutive days the habit was logged,
+       counting backwards from today (streak survives if today isn't done yet) */
+    function getStreak(id) {
+      const log = store.get('habitLog', {});
+      let streak = 0;
+      for (let i = 0; i < 365; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        if ((log[key] || []).includes(id)) {
+          streak++;
+        } else if (i > 0) {
+          break; // gap found — stop counting
+        }
+      }
+      return streak;
+    }
+
+    function isHabitDone(id) {
+      return (store.get('habitLog',{})[todayKey()] || []).includes(id);
+    }
+
+    function renderHabits() {
+      const habits = store.get('habits', []);
+      const el     = document.getElementById('habitList');
+      if (!habits.length) {
+        el.innerHTML = '<div class="empty-state">No habits yet — add one above.</div>';
+        return;
+      }
+      el.innerHTML = habits.map(h => {
+        const done   = isHabitDone(h.id);
+        const streak = getStreak(h.id);
+        const hot    = streak >= 3;
+        return `
+          <div class="habit-item">
+            <div class="habit-check ${done?'done':''}" onclick="toggleHabit('${h.id}')"></div>
+            <div class="habit-name">${esc(h.name)}</div>
+            ${streak > 0
+              ? `<div class="habit-streak ${hot?'hot':''}">${hot?'🔥':'✦'} ${streak}</div>`
+              : ''}
+            <button class="del-btn" onclick="deleteHabit('${h.id}')">×</button>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleHabit(id) {
+      const log = store.get('habitLog', {});
+      const key = todayKey();
+      if (!log[key]) log[key] = [];
+      const idx = log[key].indexOf(id);
+      if (idx === -1) log[key].push(id); else log[key].splice(idx, 1);
+      store.set('habitLog', log);
+      renderHabits();
+    }
+
+    function deleteHabit(id) {
+      store.set('habits', store.get('habits',[]).filter(h => h.id !== id));
+      renderHabits();
+    }
+
+    function initHabits() {
+      renderHabits();
+      const addBtn = document.getElementById('habitAddBtn');
+      const form   = document.getElementById('habitForm');
+      const saveBtn= document.getElementById('habitSave');
+      const input  = document.getElementById('habitInput');
+
+      addBtn.addEventListener('click', () => {
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) input.focus();
+      });
+
+      function save() {
+        const name = input.value.trim();
+        if (!name) return;
+        const habits = store.get('habits', []);
+        habits.push({ id: uid(), name });
+        store.set('habits', habits);
+        input.value = '';
+        form.classList.add('hidden');
+        renderHabits();
+      }
+      saveBtn.addEventListener('click', save);
+      input.addEventListener('keydown', e => e.key === 'Enter' && save());
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       BIRTHDAYS
+    ═══════════════════════════════════════════════════════ */
+
+    /* Days until next occurrence of MM-DD */
+    function daysUntil(mmdd) {
+      const [m, d] = mmdd.split('-').map(Number);
+      const now    = new Date();
+      const today  = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let   next   = new Date(now.getFullYear(), m - 1, d);
+      if (next < today) next = new Date(now.getFullYear() + 1, m - 1, d);
+      return Math.round((next - today) / 864e5);
+    }
+
+    function fmtMMDD(mmdd) {
+      const [m] = mmdd.split('-').map(Number);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${months[m-1]} ${mmdd.split('-')[1]}`;
+    }
+
+    function renderBirthdays() {
+      const bdays    = store.get('birthdays', []);
+      const card     = document.getElementById('birthdayCard');
+      const el       = document.getElementById('bdayList');
+      const WINDOW   = 14;  // show birthdays within 14 days
+
+      const upcoming = [...bdays]
+        .map(b => ({ ...b, days: daysUntil(b.mmdd) }))
+        .filter(b => b.days <= WINDOW)
+        .sort((a, b) => a.days - b.days);
+
+      if (!upcoming.length) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+
+      el.innerHTML = upcoming.map(b => {
+        const isToday    = b.days === 0;
+        const isSelf     = !!b.self;
+        const avatar     = isToday ? '🎉' : (isSelf ? '🎂' : b.name[0].toUpperCase());
+        const displayName = isSelf ? `${esc(b.name)} 🎂` : esc(b.name);
+        const daysLabel  = isToday ? '🎂 Today!' : b.days === 1 ? 'Tomorrow!' : `in ${b.days}d`;
+        return `
+          <div class="bday-item">
+            <div class="bday-avatar">${avatar}</div>
+            <div class="bday-info">
+              <div class="bday-name">${displayName}</div>
+              <div class="bday-date">${fmtMMDD(b.mmdd)}</div>
+            </div>
+            <div class="bday-days ${isToday?'today':''}">${daysLabel}</div>
+            <button class="del-btn" onclick="deleteBday('${b.id}')">×</button>
+          </div>`;
+      }).join('');
+    }
+
+    function deleteBday(id) {
+      store.set('birthdays', store.get('birthdays',[]).filter(b => b.id !== id));
+      renderBirthdays();
+    }
+
+    function initBirthdays() {
+      renderBirthdays();
+      const addBtn   = document.getElementById('bdayAddBtn');
+      const form     = document.getElementById('bdayForm');
+      const saveBtn  = document.getElementById('bdaySave');
+      const nameInp  = document.getElementById('bdayName');
+      const dateInp  = document.getElementById('bdayDate');
+
+      addBtn.addEventListener('click', () => {
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) nameInp.focus();
+      });
+
+      function save() {
+        const name = nameInp.value.trim();
+        const date = dateInp.value;           // "YYYY-MM-DD"
+        if (!name || !date) return;
+        const mmdd  = date.slice(5);          // "MM-DD"
+        const bdays = store.get('birthdays', []);
+        bdays.push({ id: uid(), name, mmdd });
+        store.set('birthdays', bdays);
+        nameInp.value = ''; dateInp.value = '';
+        form.classList.add('hidden');
+        renderBirthdays();
+      }
+      saveBtn.addEventListener('click', save);
+      nameInp.addEventListener('keydown', e => e.key === 'Enter' && dateInp.focus());
+      dateInp.addEventListener('keydown', e => e.key === 'Enter' && save());
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       CALENDAR OVERLAY  (date picker → full-screen day view)
+    ═══════════════════════════════════════════════════════ */
+
+    let calPickerYear, calPickerMonth;
+
+    /* Human-readable label for a YYYY-MM-DD key */
+    function calDateLabel(dateKey) {
+      const today = todayKey();
+      if (dateKey === today) return 'Today';
+      const yd = new Date(); yd.setDate(yd.getDate() - 1);
+      const yesterday = `${yd.getFullYear()}-${String(yd.getMonth()+1).padStart(2,'0')}-${String(yd.getDate()).padStart(2,'0')}`;
+      if (dateKey === yesterday) return 'Yesterday';
+      const d = new Date(dateKey + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    }
+
+    /* Render the month grid */
+    function renderCalPicker() {
+      const now    = new Date();
+      const y = calPickerYear, m = calPickerMonth;
+      document.getElementById('calMonthLabel').textContent =
+        new Date(y, m, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      // Never disable forward navigation
+      document.getElementById('calMonthNext').disabled = false;
+
+      const today       = todayKey();
+      const firstDow    = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const prefix      = `${y}-${String(m + 1).padStart(2, '0')}-`;
+
+      // Find days in this month that have any stored data (dot indicator)
+      const daysWithData = new Set();
+      store.get('agenda', []).forEach(a => {
+        if (a.date?.startsWith(prefix)) daysWithData.add(+a.date.slice(8));
+      });
+      store.get('tasks', []).forEach(t => {
+        if (t.completedDate?.startsWith(prefix)) daysWithData.add(+t.completedDate.slice(8));
+      });
+      Object.entries(store.get('habitLog', {})).forEach(([k, v]) => {
+        if (k.startsWith(prefix) && v.length) daysWithData.add(+k.slice(8));
+      });
+
+      let cells = '';
+      for (let i = 0; i < firstDow; i++) cells += '<div class="cal-day cal-day-empty"></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dk = `${prefix}${String(d).padStart(2, '0')}`;
+        const isToday  = dk === today;
+        const isFuture = dk > today;
+        const hasData  = daysWithData.has(d);
+        let cls = 'cal-day';
+        if (isToday)  cls += ' cal-day-today';
+        if (hasData)  cls += ' cal-day-has-data';
+        cells += `<div class="${cls}" onclick="calSelectDay('${dk}')">${d}</div>`;
+      }
+      document.getElementById('calGrid').innerHTML = cells;
+    }
+
+    /* Called when user taps a day in the picker */
+    function calSelectDay(dateKey) {
+      document.getElementById('calPickerView').classList.add('hidden');
+      document.getElementById('calDayView').classList.remove('hidden');
+      document.getElementById('calDayLabel').textContent = calDateLabel(dateKey);
+
+      const agenda      = store.get('agenda', []).filter(a => a.date === dateKey)
+                            .sort((a, b) => (a.time||'').localeCompare(b.time||''));
+      const tasksToShow = store.get('tasks', []).filter(t => t.completedDate === dateKey);
+      const doneHabits  = store.get('habitLog', {})[dateKey] || [];
+      const allHabits   = store.get('habits', []);
+
+      let html = '';
+
+      html += `<div class="card"><div class="card-header"><div class="section-label">Agenda</div></div>`;
+      html += agenda.length
+        ? agenda.map(a => `<div class="cal-row"><span class="cal-time">${fmtAgendaTime(a.time)}</span><span>${esc(a.title)}</span></div>`).join('')
+        : '<div class="cal-empty">Nothing scheduled.</div>';
+      html += '</div>';
+
+      html += `<div class="card tasks-card"><div class="card-header"><div class="section-label">To Do List</div></div>`;
+      html += tasksToShow.length
+        ? tasksToShow.map(t => `<div class="cal-row"><span class="cal-check cal-check-done">✓</span><span class="cal-done-text">${esc(t.text)}</span></div>`).join('')
+        : '<div class="cal-empty">No tasks completed.</div>';
+      html += '</div>';
+
+      html += `<div class="card"><div class="card-header"><div class="section-label">Habits</div></div>`;
+      html += allHabits.length
+        ? allHabits.map(h => {
+            const done = doneHabits.includes(h.id);
+            return `<div class="cal-row"><span class="cal-check ${done ? 'cal-check-done' : ''}">${done ? '✓' : '○'}</span><span class="${done ? '' : 'cal-undone-text'}">${esc(h.name)}</span></div>`;
+          }).join('')
+        : '<div class="cal-empty">No habits tracked.</div>';
+      html += '</div>';
+
+      document.getElementById('calContent').innerHTML = html;
+    }
+
+    function initCalendar() {
+      const overlay = document.getElementById('calOverlay');
+
+      // Open picker defaulting to current month
+      document.getElementById('calBtn').addEventListener('click', () => {
+        const now = new Date();
+        calPickerYear  = now.getFullYear();
+        calPickerMonth = now.getMonth();
+        document.getElementById('calPickerView').classList.remove('hidden');
+        document.getElementById('calDayView').classList.add('hidden');
+        renderCalPicker();
+        overlay.classList.remove('hidden');
+      });
+
+      // Month navigation
+      document.getElementById('calMonthPrev').addEventListener('click', () => {
+        if (calPickerMonth === 0) { calPickerMonth = 11; calPickerYear--; }
+        else calPickerMonth--;
+        renderCalPicker();
+      });
+      document.getElementById('calMonthNext').addEventListener('click', () => {
+        if (calPickerMonth === 11) { calPickerMonth = 0; calPickerYear++; }
+        else calPickerMonth++;
+        renderCalPicker();
+      });
+
+      // Back from day view → picker
+      document.getElementById('calDayBack').addEventListener('click', () => {
+        document.getElementById('calDayView').classList.add('hidden');
+        document.getElementById('calPickerView').classList.remove('hidden');
+      });
+
+      // Close buttons
+      document.getElementById('calClose').addEventListener('click',    () => overlay.classList.add('hidden'));
+      document.getElementById('calDayClose').addEventListener('click', () => overlay.classList.add('hidden'));
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       INIT
+    ═══════════════════════════════════════════════════════ */
+    function init() {
+      initDefaults();
+
+      // Clock: tick immediately then every second
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      // Weather (async, non-blocking)
+      loadWeather();
+      initWeatherCity();
+
+      // All cards
+      initCalendar();
+      initLaunch();
+      initAgenda();
+      initTasks();
+      initHabits();
+      initBirthdays();
+      renderFunFact();
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       FUN FACT
+    ═══════════════════════════════════════════════════════ */
+    function renderFunFact() {
+      const FACTS = [
+        { c: '🐾 Animal',   t: 'Sea otters hold hands while sleeping so they don\'t drift apart.' },
+        { c: '🐾 Animal',   t: 'A group of flamingos is called a "flamboyance."' },
+        { c: '🐾 Animal',   t: 'Wombats produce cube-shaped poop — the only animal known to do so.' },
+        { c: '🐾 Animal',   t: 'Crows can recognize human faces and hold grudges for years.' },
+        { c: '🐾 Animal',   t: 'Butterflies taste with their feet.' },
+        { c: '🐾 Animal',   t: 'Octopuses have three hearts and blue blood.' },
+        { c: '🐾 Animal',   t: 'Penguins propose to their mates with pebbles.' },
+        { c: '🐾 Animal',   t: 'The mantis shrimp can punch with the force of a bullet.' },
+        { c: '🐾 Animal',   t: 'Dolphins sleep with one eye open.' },
+        { c: '🐾 Animal',   t: 'Male seahorses are the ones who carry and give birth to their young.' },
+        { c: '🐾 Animal',   t: 'Cows have best friends and get stressed when separated from them.' },
+        { c: '🐾 Animal',   t: 'Bats always turn left when exiting a cave.' },
+        { c: '🐾 Animal',   t: 'Polar bears have black skin under their white fur.' },
+        { c: '🐾 Animal',   t: 'A group of owls is called a parliament.' },
+        { c: '🐾 Animal',   t: 'Koala fingerprints are nearly identical to human fingerprints — even experts can mix them up.' },
+        { c: '🐾 Animal',   t: 'Sharks are older than trees — they\'ve existed for over 400 million years.' },
+        { c: '🐾 Animal',   t: 'A blue whale\'s heart is so large a human could crawl through its arteries.' },
+        { c: '🐾 Animal',   t: 'Hummingbirds are the only birds that can fly backwards.' },
+        { c: '🐾 Animal',   t: 'Squirrels forget where they bury about half their nuts, inadvertently planting new trees.' },
+        { c: '🐾 Animal',   t: 'Giraffes have the same number of neck vertebrae as humans: seven.' },
+        { c: '🐾 Animal',   t: 'A group of ravens is called an "unkindness" — or a "conspiracy."' },
+        { c: '🐾 Animal',   t: 'Honeybees can recognize and remember individual human faces.' },
+        { c: '🐾 Animal',   t: 'A jellyfish species called Turritopsis dohrnii is technically biologically immortal.' },
+        { c: '🐾 Animal',   t: 'Pigeons can process visual information three times faster than humans.' },
+        { c: '🐾 Animal',   t: 'Sloths can hold their breath for up to 40 minutes by slowing their heart rate.' },
+        { c: '📜 History',  t: 'Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.' },
+        { c: '📜 History',  t: 'Oxford University is older than the Aztec Empire.' },
+        { c: '📜 History',  t: 'Nintendo was founded in 1889 — as a playing card company.' },
+        { c: '📜 History',  t: 'The fax machine was invented before the telephone.' },
+        { c: '📜 History',  t: 'Woolly mammoths were still alive when the Great Pyramids were being built.' },
+        { c: '📜 History',  t: 'The shortest war in history lasted 38 minutes — the Anglo-Zanzibar War of 1896.' },
+        { c: '📜 History',  t: 'Vikings used to give kittens to new brides as a practical and thoughtful wedding gift.' },
+        { c: '📜 History',  t: 'Abraham Lincoln was a licensed bartender and co-owned a tavern.' },
+        { c: '📜 History',  t: 'Queen Elizabeth II was a trained mechanic and military truck driver during WWII.' },
+        { c: '📜 History',  t: 'Einstein was offered the presidency of Israel in 1952. He declined.' },
+        { c: '📜 History',  t: 'The first computer bug was a real bug — a moth found in a Harvard computer in 1947.' },
+        { c: '📜 History',  t: 'Cleopatra spoke nine languages.' },
+        { c: '📜 History',  t: 'The Great Pyramid held the record as the tallest man-made structure for 3,800 years.' },
+        { c: '📜 History',  t: 'Anne Frank and Martin Luther King Jr. were born the same year: 1929.' },
+        { c: '🎨 Art',      t: 'The Mona Lisa has no eyebrows. Shaving them was fashionable in 15th-century Florence.' },
+        { c: '🎨 Art',      t: '"The Starry Night" was painted by Van Gogh while he was living in an asylum.' },
+        { c: '🎨 Art',      t: 'Michelangelo wrote hundreds of poems in addition to his painting and sculpture.' },
+        { c: '🎨 Art',      t: 'Shakespeare invented over 1,700 words we still use today, including "bedroom" and "lonely."' },
+        { c: '🎨 Art',      t: 'The Eiffel Tower grows about 6 inches taller in summer due to thermal expansion of the metal.' },
+        { c: '🎨 Art',      t: 'Leonardo da Vinci could write with one hand and draw with the other simultaneously.' },
+        { c: '🎨 Art',      t: 'The first novel ever written is generally considered "The Tale of Genji," by a Japanese woman, around 1000 AD.' },
+        { c: '🎨 Art',      t: 'The iconic "Wilhelm Scream" sound effect has been used in over 400 films.' },
+        { c: '🌍 Culture',  t: 'Honey never spoils. Archaeologists found edible 3,000-year-old honey in Egyptian tombs.' },
+        { c: '🌍 Culture',  t: 'Cotton candy was invented by a dentist.' },
+        { c: '🌍 Culture',  t: 'The fortune cookie was invented in California, not China.' },
+        { c: '🌍 Culture',  t: 'Ketchup was sold as medicine in the 1830s to treat indigestion.' },
+        { c: '🌍 Culture',  t: 'Chocolate was used as currency by the Aztecs.' },
+        { c: '🌍 Culture',  t: 'The hashtag symbol (#) is officially called an "octothorpe."' },
+        { c: '🌍 Culture',  t: 'The word "salary" comes from "sal," the Latin word for salt — Romans were sometimes paid in it.' },
+        { c: '🌍 Culture',  t: 'The color orange was named after the fruit, not the other way around.' },
+        { c: '🌍 Culture',  t: '"Rhythm" is the longest common English word with no vowels.' },
+        { c: '🌍 Culture',  t: 'The original name for the butterfly was "flutterby."' },
+        { c: '🌍 Culture',  t: 'The word "nerd" first appeared in a Dr. Seuss book in 1950.' },
+        { c: '🌍 Culture',  t: 'The word "almost" is the longest common word with all its letters in alphabetical order.' },
+        { c: '🌍 Culture',  t: 'Nintendo means "leave luck to heaven" in Japanese.' },
+        { c: '🌍 Culture',  t: 'The dots on dice are called "pips."' },
+        { c: '🌍 Culture',  t: 'M&Ms were created so soldiers could eat chocolate without it melting in their hands.' },
+        { c: '🌍 Culture',  t: 'A "jiffy" is an actual unit of time: 1/100th of a second.' },
+        { c: '🌍 Culture',  t: 'There is a village in France called "Y." It\'s the shortest place name in the world.' },
+        { c: '🔬 Science',  t: 'Bananas are technically berries. Strawberries are not.' },
+        { c: '🔬 Science',  t: 'There are more trees on Earth than stars in the Milky Way.' },
+        { c: '🔬 Science',  t: 'A bolt of lightning is five times hotter than the surface of the sun.' },
+        { c: '🔬 Science',  t: 'Hot water can freeze faster than cold water. It\'s called the Mpemba effect.' },
+        { c: '🔬 Science',  t: 'The human nose can detect over one trillion different scents.' },
+        { c: '🔬 Science',  t: 'The surface area of a human lung is roughly the size of a tennis court.' },
+        { c: '🔬 Science',  t: 'A teaspoon of neutron star material would weigh about 10 million tons.' },
+        { c: '🔬 Science',  t: 'The moon is moving away from Earth at about 1.5 inches per year.' },
+        { c: '🔬 Science',  t: 'The smell of rain even has a name: petrichor.' },
+        { c: '🔬 Science',  t: 'The sun makes up 99.86% of all the mass in our solar system.' },
+        { c: '🔬 Science',  t: 'A day on Venus is longer than a year on Venus.' },
+        { c: '🔬 Science',  t: 'Sand dollars are purple when they\'re alive. The white ones are their skeletons.' },
+        { c: '🔬 Science',  t: 'The world\'s quietest room is in Minnesota. Most people can\'t tolerate it for more than 45 minutes.' },
+        { c: '🔬 Science',  t: 'There are more possible games of chess than atoms in the observable universe.' },
+        { c: '🔬 Science',  t: 'A human sneeze travels at around 100 miles per hour.' },
+        { c: '🔬 Science',  t: 'The inventor of the microwave discovered it accidentally when a chocolate bar melted near radar equipment.' },
+        { c: '🔬 Science',  t: 'The moon has its own quakes — called moonquakes.' },
+        { c: '🔬 Science',  t: 'Sea sponges have no brain, heart, blood, or nervous system — and they\'ve been around for 600 million years.' },
+      ];
+
+      const now  = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const day  = Math.floor((now - start) / 86400000);
+      const fact = FACTS[day % FACTS.length];
+
+      document.getElementById('factBadge').textContent = fact.c;
+      document.getElementById('factText').textContent  = fact.t;
+    }
+
+    init();
+  </script>
+</body>
+</html>
